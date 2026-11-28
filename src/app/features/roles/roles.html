@@ -1,0 +1,106 @@
+<!--P-Gestion Roles:-->
+<fieldset class="marco-gestion">
+  <legend>Gestión Roles:</legend>
+
+  @if (aviso(); as a) {
+    <p class="aviso-servidor" [class.error]="a.error">{{ a.texto }}</p>
+  }
+
+  <div class="barra-filtros">
+    <label class="filtro">
+      <span>Filtro:</span>
+      <input type="text" [(ngModel)]="textoFiltro" (keyup.enter)="aplicarFiltro()" placeholder="Nombre + Enter">
+    </label>
+
+    <div class="radios-estado">
+      <label><input type="radio" name="estado-roles" [checked]="estado() === 1" (change)="cambiarEstado(1)"> Activos</label>
+      <label><input type="radio" name="estado-roles" [checked]="estado() === 0" (change)="cambiarEstado(0)"> Bajas</label>
+      <label><input type="radio" name="estado-roles" [checked]="estado() === -1" (change)="cambiarEstado(-1)"> Todos</label>
+    </div>
+
+    <button type="button" class="btn-nuevo" (click)="abrirNuevo()">
+      <img src="iconos/add_person.png" alt="">
+      <span>Nuevo Rol</span>
+    </button>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Nombre del Rol</th>
+          <th>Estado</th>
+          <th title="Modificar">M</th>
+          <th title="Eliminar (baja)">B</th>
+          <th title="Habilitar">H</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of pagina().contenido; track r.codr) {
+          <tr [class.fila-baja]="r.estado === 0">
+            <td class="texto">{{ r.nombre }}</td>
+            <td>
+              <img class="icono-tabla" [src]="r.estado === 1 ? 'iconos/pulgar_arriba_person.png' : 'iconos/pulgar_abajo_person.png'"
+                   [alt]="r.estado === 1 ? 'Activo' : 'Dado de baja'" [title]="r.estado === 1 ? 'Activo' : 'Dado de baja'">
+            </td>
+            <td>
+              <button type="button" class="btn-icono" (click)="abrirModificar(r)" [disabled]="r.estado === 0"
+                      [title]="r.estado === 1 ? 'Modificar' : 'Habilite el rol para modificarlo'">
+                <img class="icono-tabla" src="iconos/modify_person.png" alt="Modificar">
+              </button>
+            </td>
+            <td>
+              <button type="button" class="btn-icono" (click)="eliminar(r)" [disabled]="r.estado === 0"
+                      [title]="r.estado === 1 ? 'Eliminar (dar de baja)' : 'Ya está dado de baja'">
+                <img class="icono-tabla" src="iconos/delete_person.png" alt="Eliminar">
+              </button>
+            </td>
+            <td>
+              <button type="button" class="btn-icono" (click)="habilitar(r)" [disabled]="r.estado === 1"
+                      [title]="r.estado === 0 ? 'Habilitar' : 'Ya está habilitado'">
+                <img class="icono-tabla" src="iconos/estado_person.png" alt="Habilitar">
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="tabla-vacia">{{ cargando() ? 'Cargando...' : 'No se encontraron roles.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [pagina]="pagina().pagina" [totalPaginas]="pagina().totalPaginas" (cambiar)="irAPagina($event)" />
+  <p class="total">{{ pagina().totalElementos }} rol(es)</p>
+</fieldset>
+
+<!--P-Adicionar Nuevo Rol y Modificar Datos del Rol:-->
+@if (editando() !== undefined) {
+  <div class="ventana-fondo">
+    <div class="ventana" role="dialog" aria-modal="true">
+      <h2 class="ventana-titulo">{{ editando() ? 'Modificar Dato del Rol ..' : 'Adicionar Nuevo Rol ..' }}</h2>
+      <form [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="ventana-cuerpo">
+          <label class="fila-form">
+            <span>Nombre del Rol: <b class="obligatorio">*</b></span>
+            <input type="text" formControlName="nombre" maxlength="40"
+                   [class.campo-invalido]="form.controls.nombre.invalid && enviado()">
+          </label>
+          @if (form.controls.nombre.invalid && enviado()) {
+            <p class="msg-error">Debe ingresar el nombre del rol.</p>
+          }
+          @if (errorForm()) {
+            <p class="msg-error-general">{{ errorForm() }}</p>
+          }
+        </div>
+        <div class="ventana-botones">
+          <button type="submit" class="btn-primario" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : (editando() ? 'Modificar' : 'Guardar') }}
+          </button>
+          <button type="button" class="btn-secundario" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

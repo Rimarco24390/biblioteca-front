@@ -1,0 +1,18 @@
+<!--P-Visualizar un Ejemplar:-->
+<fieldset class="marco-gestion">
+  <legend>Vista Ejemplar:</legend>
+
+  @if (cargando()) {
+    <p class="aviso-info">Cargando el ejemplar...</p>
+  } @else if (error()) {
+    <p class="aviso-servidor error">{{ error() }}</p>
+  } @else if (ejemplar(); as e) {
+    <p class="titulo-ejemplar">{{ e.titulo }}</p>
+    <p class="datos-ejemplar">{{ e.autores }} · {{ e.editorial }}{{ e.fechapub ? ' · ' + fechaCorta(e.fechapub) : '' }} · {{ e.area }} · {{ e.tipo }}</p>
+    <iframe class="visor" [src]="documento()" [title]="'Documento: ' + e.titulo"></iframe>
+  }
+
+  <div class="ventana-botones">
+    <a class="btn-secundario volver" routerLink="/catalogo">Volver a la búsqueda</a>
+  </div>
+</fieldset>

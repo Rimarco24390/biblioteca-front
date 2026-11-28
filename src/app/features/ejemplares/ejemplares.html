@@ -1,0 +1,199 @@
+<!--P-Gestion de Ejemplares:-->
+<fieldset class="marco-gestion">
+  <legend>Gestión Ejemplares:</legend>
+
+  @if (aviso(); as a) {
+    <p class="aviso-servidor" [class.error]="a.error">{{ a.texto }}</p>
+  }
+
+  <div class="barra-filtros">
+    <label class="filtro">
+      <span>Filtro:</span>
+      <input type="text" [(ngModel)]="textoFiltro" (keyup.enter)="aplicarFiltro()" placeholder="Título o autor + Enter">
+    </label>
+
+    <label class="filtro">
+      <span>Editorial:</span>
+      <select (change)="cambiarCombo('code', $any($event.target).value)">
+        <option value="0">Editoriales..</option>
+        @for (e of opciones().editoriales; track e.code) {
+          <option [value]="e.code">{{ e.nombre }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="filtro">
+      <span>Áreas:</span>
+      <select (change)="cambiarCombo('coda', $any($event.target).value)">
+        <option value="0">Áreas ..</option>
+        @for (a of opciones().areas; track a.coda) {
+          <option [value]="a.coda">{{ a.nombre }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="filtro">
+      <span>Tipos:</span>
+      <select (change)="cambiarCombo('codtipo', $any($event.target).value)">
+        <option value="0">Tipos ..</option>
+        @for (t of opciones().tipos; track t.codtipo) {
+          <option [value]="t.codtipo">{{ t.nombre }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="radios-estado">
+      <label><input type="radio" name="estado-textos-ej" [checked]="estadoTexto() === 1" (change)="cambiarEstadoTexto(1)"> Activos</label>
+      <label><input type="radio" name="estado-textos-ej" [checked]="estadoTexto() === 0" (change)="cambiarEstadoTexto(0)"> Bajas</label>
+      <label><input type="radio" name="estado-textos-ej" [checked]="estadoTexto() === -1" (change)="cambiarEstadoTexto(-1)"> Todos</label>
+    </div>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th class="col-seleccion">#</th>
+          <th>Título</th>
+          <th>Área</th>
+          <th>Editorial</th>
+          <th>Tipos</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of textos().contenido; track t.codt) {
+          <tr class="clic" [class.fila-baja]="t.estado === 0" [class.seleccionada]="texto()?.codt === t.codt" (click)="elegirTexto(t)">
+            <td><input type="radio" name="texto-elegido" [checked]="texto()?.codt === t.codt" [attr.aria-label]="'Elegir ' + t.titulo"></td>
+            <td class="texto">{{ t.titulo }}</td>
+            <td class="texto">{{ t.area }}</td>
+            <td class="texto">{{ t.editorial }}</td>
+            <td class="texto">{{ nombresTipos(t) }}</td>
+            <td>
+              <img class="icono-tabla" [src]="t.estado === 1 ? 'iconos/pulgar_arriba_person.png' : 'iconos/pulgar_abajo_person.png'"
+                   [alt]="t.estado === 1 ? 'Activo' : 'Dado de baja'" [title]="t.estado === 1 ? 'Activo' : 'Dado de baja'">
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="tabla-vacia">{{ cargandoTextos() ? 'Cargando...' : 'No se encontraron textos.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-paginador [pagina]="textos().pagina" [totalPaginas]="textos().totalPaginas" (cambiar)="irAPaginaTextos($event)" />
+
+  <p class="titulo-detalle">.: DETALLE DE EJEMPLARES :.</p>
+
+  <div class="detalle">
+    @if (texto(); as t) {
+      <p class="total">Texto: <strong>{{ t.titulo }}</strong></p>
+
+      <div class="detalle-barra">
+        <div class="radios-estado">
+          <label><input type="radio" name="estado-ejemplares" [checked]="estado() === 1" (change)="cambiarEstado(1)"> Activos</label>
+          <label><input type="radio" name="estado-ejemplares" [checked]="estado() === 0" (change)="cambiarEstado(0)"> Bajas</label>
+        </div>
+        <button type="button" class="btn-nuevo" (click)="abrirNuevo()" [disabled]="t.estado === 0"
+                [title]="t.estado === 1 ? 'Nuevo Ejemplar' : 'El texto está dado de baja'">
+          <img src="iconos/add_person.png" alt="">
+          <span>Nuevo Ejemplar</span>
+        </button>
+      </div>
+
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>CodInv.</th>
+              <th>Disponible</th>
+              <th>Estado</th>
+              <th title="Modificar">M</th>
+              <th title="Eliminar (baja)">B</th>
+              <th title="Habilitar">H</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of ejemplares().contenido; track e.codinv) {
+              <tr [class.fila-baja]="e.estado === 0">
+                <td>{{ e.codinv }}</td>
+                <td>
+                  <img class="icono-tabla" [src]="e.disponible === 1 ? 'iconos/devuelto.svg' : 'iconos/prestado.svg'"
+                       [alt]="e.disponible === 1 ? 'Libre' : 'Prestado'" [title]="e.disponible === 1 ? 'Libre' : 'Prestado'">
+                  {{ e.disponible === 1 ? 'Libre' : 'Prestado' }}
+                </td>
+                <td>
+                  <img class="icono-tabla" [src]="e.estado === 1 ? 'iconos/pulgar_arriba_person.png' : 'iconos/pulgar_abajo_person.png'"
+                       [alt]="e.estado === 1 ? 'Activo' : 'Dado de baja'" [title]="e.estado === 1 ? 'Activo' : 'Dado de baja'">
+                </td>
+                <td>
+                  <button type="button" class="btn-icono" (click)="abrirModificar(e)" [disabled]="e.estado === 0"
+                          [title]="e.estado === 1 ? 'Modificar número de inventario' : 'Habilite el ejemplar para modificarlo'">
+                    <img class="icono-tabla" src="iconos/modify_person.png" alt="Modificar">
+                  </button>
+                </td>
+                <td>
+                  <button type="button" class="btn-icono" (click)="eliminar(e)" [disabled]="e.estado === 0 || e.disponible === 0"
+                          [title]="e.estado === 0 ? 'Ya está dado de baja' : (e.disponible === 0 ? 'Está prestado' : 'Eliminar (dar de baja)')">
+                    <img class="icono-tabla" src="iconos/delete_person.png" alt="Eliminar">
+                  </button>
+                </td>
+                <td>
+                  <button type="button" class="btn-icono" (click)="habilitar(e)" [disabled]="e.estado === 1"
+                          [title]="e.estado === 0 ? 'Habilitar' : 'Ya está habilitado'">
+                    <img class="icono-tabla" src="iconos/estado_person.png" alt="Habilitar">
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="tabla-vacia">{{ cargandoEjemplares() ? 'Cargando...' : 'El texto no tiene ejemplares en esta lista.' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paginador [pagina]="ejemplares().pagina" [totalPaginas]="ejemplares().totalPaginas" (cambiar)="irAPaginaEjemplares($event)" />
+      <p class="total">{{ ejemplares().totalElementos }} ejemplar(es)</p>
+    } @else {
+      <p class="aviso-info">Seleccione un texto de la lista para gestionar sus ejemplares.</p>
+    }
+  </div>
+</fieldset>
+
+<!--P-Adicionar Nuevo Ejemplar y Modificar Datos de Ejemplar:-->
+@if (editando() !== undefined) {
+  <div class="ventana-fondo">
+    <div class="ventana" role="dialog" aria-modal="true">
+      <h2 class="ventana-titulo">{{ editando() ? 'Modificar Datos del Ejemplar ..' : 'Adicionar Nuevo Ejemplar ..' }}</h2>
+      <form [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="ventana-cuerpo">
+          @if (editando(); as e) {
+            <label class="fila-form">
+              <span>Dato Anterior:</span>
+              <input type="text" [value]="e.codinv" disabled>
+            </label>
+          }
+          <label class="fila-form">
+            <span>{{ editando() ? 'Nro. Inventario Nuevo:' : 'Nro. Inventario:' }} <b class="obligatorio">*</b></span>
+            <input type="number" formControlName="codinv" min="1"
+                   [class.campo-invalido]="form.controls.codinv.invalid && enviado()">
+          </label>
+          @if (form.controls.codinv.invalid && enviado()) {
+            <p class="msg-error">Ingrese un número entero mayor a 0.</p>
+          }
+          @if (errorForm()) {
+            <p class="msg-error-general">{{ errorForm() }}</p>
+          }
+        </div>
+        <div class="ventana-botones">
+          <button type="submit" class="btn-primario" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : (editando() ? 'Modificar' : 'Guardar') }}
+          </button>
+          <button type="button" class="btn-secundario" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,61 @@
+.dos-columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+
+.dos-columnas .fila-form,
+.fila-corta {
+  grid-template-columns: 90px 1fr;
+}
+
+.dos-columnas .msg-error,
+.error-corto {
+  margin-left: 98px;
+}
+
+.radios-tipo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+.radios-tipo label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.nombre-documento {
+  color: #2f6b2f;
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 150px;
+}
+
+.caja-documento {
+  border: 1px solid #b9ac86;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 4px 0 12px;
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tabla-autores .tabla td {
+  padding: 3px 6px;
+}
+
+@media (max-width: 560px) {
+  .dos-columnas {
+    grid-template-columns: 1fr;
+  }
+}

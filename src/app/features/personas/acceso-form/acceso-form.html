@@ -1,0 +1,58 @@
+<!--P-Asignar Datos de Acceso y Modificar Datos de Acceso:-->
+<div class="ventana-fondo">
+  <div class="ventana" role="dialog" aria-modal="true">
+
+    <h2 class="ventana-titulo">{{ esModificar ? 'Modificar Datos de Acceso..' : 'Asignar Datos de Acceso..' }}</h2>
+
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="ventana-cuerpo">
+
+        <p class="datos-persona">{{ nombreCompleto }}</p>
+
+        <label class="fila-form">
+          <span>Nombre del Usuario:</span>
+          <input type="text" formControlName="login" maxlength="15" autocomplete="off"
+                 [class.campo-invalido]="f.login.invalid && enviado()">
+        </label>
+        @if (f.login.invalid && enviado()) {
+          @if (f.login.errors?.['required']) {
+            <p class="msg-error">Debe ingresar el nombre de usuario.</p>
+          } @else {
+            <p class="msg-error">Solo letras, números, punto, guion y guion bajo (máximo 15, sin espacios).</p>
+          }
+        }
+
+        <label class="fila-form">
+          <span>Password:</span>
+          <input type="password" formControlName="passwd" autocomplete="new-password"
+                 [class.campo-invalido]="f.passwd.invalid && enviado()">
+        </label>
+        @if (f.passwd.invalid && enviado()) {
+          <p class="msg-error">El password debe tener al menos 4 caracteres.</p>
+        }
+
+        <label class="fila-form">
+          <span>Repetir Password:</span>
+          <input type="password" formControlName="repetir" autocomplete="new-password"
+                 [class.campo-invalido]="(f.repetir.invalid || form.errors?.['distintos']) && enviado()">
+        </label>
+        @if (enviado() && f.repetir.errors?.['required']) {
+          <p class="msg-error">Debe repetir el password.</p>
+        } @else if (enviado() && form.errors?.['distintos']) {
+          <p class="msg-error">Los passwords no coinciden.</p>
+        }
+
+        @if (errorGeneral()) {
+          <p class="msg-error-general">{{ errorGeneral() }}</p>
+        }
+      </div>
+
+      <div class="ventana-botones">
+        <button type="submit" class="btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : (esModificar ? 'Modificar' : 'Guardar') }}
+        </button>
+        <button type="button" class="btn-secundario" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,38 @@
+.ventana-foto {
+  width: 380px;
+}
+
+.fila-foto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  margin: 8px 0 12px;
+}
+
+.fila-foto input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #b9ac86;
+  border-radius: 4px;
+  background: #fafafa;
+}
+
+.fila-foto .btn-secundario {
+  min-width: 0;
+}
+
+.vista {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.vista img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #d8d0bd;
+}

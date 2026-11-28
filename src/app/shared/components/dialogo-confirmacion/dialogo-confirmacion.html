@@ -1,0 +1,12 @@
+<!--P-Ventana de Dialogo:-->
+@if (confirmacion.pregunta(); as pregunta) {
+  <div class="ventana-fondo dialogo-fondo">
+    <div class="dialogo" role="alertdialog" aria-modal="true">
+      <p class="dialogo-pregunta">{{ pregunta }}</p>
+      <div class="ventana-botones">
+        <button type="button" class="btn-primario" (click)="confirmacion.responderCon(true)">Aceptar</button>
+        <button type="button" class="btn-secundario" (click)="confirmacion.responderCon(false)">Cancelar</button>
+      </div>
+    </div>
+  </div>
+}

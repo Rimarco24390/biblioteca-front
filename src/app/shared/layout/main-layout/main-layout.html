@@ -1,0 +1,133 @@
+<div class="layout">
+
+  <app-navbar
+    [logueado]="estaLogueado()"
+    [abierto]="menuMovilAbierto()"
+    [grupos]="grupos()"
+    [cargandoMenu]="cargandoMenu()"
+    (opcionElegida)="menuMovilAbierto.set(false)">
+  </app-navbar>
+
+  @if (menuMovilAbierto()) {
+    <div class="fondo-menu" (click)="menuMovilAbierto.set(false)"></div>
+  }
+
+  <div class="main-area">
+
+    <!--P-Estructura General del Sitio Web:-->
+    <header class="topbar">
+
+      <button class="btn-menu" (click)="toggleMenuMovil()" aria-label="Mostrar menú">☰</button>
+
+      <span class="fecha">{{ fechaLiteral() }}</span>
+
+      <div class="topbar-derecha">
+
+        @if (estaLogueado() && roles().length > 0) {
+          <select class="select-roles" (change)="cambiarRol($any($event.target).value)">
+            @for (rol of roles(); track rol.codr) {
+              <option [value]="rol.codr" [selected]="rol.codr === rolSeleccionado()">{{ rol.nombre }}</option>
+            }
+          </select>
+        } @else {
+          <select class="select-roles" disabled>
+            <option>Roles</option>
+          </select>
+        }
+
+        <div class="usuario-wrap">
+          <div class="icono-usuario" (click)="toggleUsuarioMenu()">
+
+            <img [src]="estaLogueado() && perfil.foto() ? urlFoto(perfil.foto()) : 'avatar-de-usuario.png'"
+                 alt="Usuario" class="icon-usuario">
+          </div>
+
+          <!--P-Conectarse o Desconectarse del Sistema:-->
+          @if (usuarioMenuAbierto()) {
+            <div class="dropdown-usuario">
+
+              <p class="nombre-usuario">{{ nombreUsuario() }}</p>
+
+              <div class="foto-wrap">
+
+                <img [src]="estaLogueado() ? urlFoto(perfil.foto()) : 'default.png'" alt="Foto" class="foto-usuario">
+                @if (estaLogueado()) {
+                  <button class="btn-cambiar-foto" (click)="abrirCambiarFoto()">Cambiar foto</button>
+                }
+              </div>
+
+              @if (estaLogueado()) {
+                <button class="btn-accion" (click)="cerrarSesion()">Desconectarse</button>
+              } @else {
+                <button class="btn-accion" (click)="abrirLogin()">Conectarse</button>
+              }
+
+            </div>
+          }
+        </div>
+
+      </div>
+    </header>
+
+    <main class="contenido">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+  <!--P-Autentificación:-->
+  @if (mostrarModalLogin()) {
+    <div class="modal-overlay" (click)="cerrarModalLogin()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+
+        <h2 class="modal-titulo">Conexión al sistema..</h2>
+
+        <form [formGroup]="loginForm" (ngSubmit)="iniciarSesion()">
+          <label>
+            Usuario:
+            <input type="text" formControlName="login"
+                   [class.invalido]="f.login.invalid && enviado()">
+          </label>
+          @if (f.login.invalid && enviado()) {
+            @if (f.login.errors?.['required']) {
+              <p class="error">Debe ingresar el nombre de usuario.</p>
+            }
+            @if (f.login.errors?.['maxlength']) {
+              <p class="error">El usuario no puede tener más de 15 caracteres.</p>
+            }
+          }
+
+          <label>
+            Password:
+            <input type="password" formControlName="passwd"
+                   [class.invalido]="f.passwd.invalid && enviado()">
+          </label>
+          @if (f.passwd.invalid && enviado()) {
+            <p class="error">Debe ingresar el password.</p>
+          }
+
+          @if (errorLogin()) {
+            <p class="error">{{ errorLogin() }}</p>
+          }
+
+          <div class="modal-botones">
+            <button type="submit" [disabled]="cargando()">
+              {{ cargando() ? 'Ingresando...' : 'Aceptar' }}
+            </button>
+            <button type="button" (click)="cerrarModalLogin()">Cancelar</button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  }
+
+  <!--P-Modificar Fotos:-->
+  @if (mostrarCambiarFoto()) {
+    <app-cambiar-foto (guardado)="fotoCambiada()" (cerrado)="mostrarCambiarFoto.set(false)" />
+  }
+
+  <!--P-Ventana de Dialogo:-->
+  <app-dialogo-confirmacion />
+
+</div>

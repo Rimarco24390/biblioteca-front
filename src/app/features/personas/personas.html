@@ -1,0 +1,129 @@
+<!--P-Gestion Usuarios:-->
+<fieldset class="marco-gestion">
+
+  <legend>Gestión Usuarios :</legend>
+
+  @if (aviso(); as a) {
+    <p class="aviso-servidor" [class.error]="a.error">{{ a.texto }}</p>
+  }
+
+  <div class="barra-filtros">
+
+    <label class="filtro">
+      <span>Filtro:</span>
+      <input type="text" [(ngModel)]="textoFiltro" (keyup.enter)="aplicarFiltro()"
+             placeholder="Nombre y apellidos + Enter">
+    </label>
+
+    <label class="filtro">
+      <span>Tipo Personal:</span>
+      <select [ngModel]="filtros().tipo" (ngModelChange)="cambiarTipo($event)">
+        <option value="">Todos</option>
+        <option value="A">Administrativos</option>
+        <option value="P">Público</option>
+      </select>
+    </label>
+
+    <div class="radios-estado">
+      <label><input type="radio" name="estado" [checked]="filtros().estado === 1" (change)="cambiarEstado(1)"> Activos</label>
+      <label><input type="radio" name="estado" [checked]="filtros().estado === 0" (change)="cambiarEstado(0)"> Bajas</label>
+      <label><input type="radio" name="estado" [checked]="filtros().estado === -1" (change)="cambiarEstado(-1)"> Todos</label>
+    </div>
+
+    <button type="button" class="btn-nuevo" (click)="abrirNuevo()">
+      <img src="iconos/add_person.png" alt="">
+      <span>Nuevo Personal</span>
+    </button>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Foto</th>
+          <th>Apellidos y Nombres</th>
+          <th>Estado</th>
+          <th title="Modificar">M</th>
+          <th title="Eliminar (baja)">B</th>
+          <th title="Habilitar">H</th>
+          <th title="Ver / Imprimir">V</th>
+          <th title="Datos de acceso">K</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of pagina().contenido; track p.codper) {
+          <tr [class.fila-baja]="p.estado === 0">
+
+            <td><img class="foto-fila" [src]="urlFoto(p.foto)" alt="Foto"></td>
+            <td class="texto">{{ apellidosYNombres(p) }}</td>
+            <td>
+              <img class="icono-tabla" [src]="p.estado === 1 ? 'iconos/pulgar_arriba_person.png' : 'iconos/pulgar_abajo_person.png'"
+                   [alt]="p.estado === 1 ? 'Activo' : 'Dado de baja'" [title]="p.estado === 1 ? 'Activo' : 'Dado de baja'">
+            </td>
+
+            <td>
+              <button type="button" class="btn-icono" (click)="abrirModificar(p)" [disabled]="p.estado === 0"
+                      [title]="p.estado === 1 ? 'Modificar datos' : 'Habilite a la persona para modificarla'">
+                <img class="icono-tabla" src="iconos/modify_person.png" alt="Modificar">
+              </button>
+            </td>
+            <td>
+              <button type="button" class="btn-icono" (click)="eliminar(p)" [disabled]="p.estado === 0"
+                      [title]="p.estado === 1 ? 'Eliminar (dar de baja)' : 'Ya está dada de baja'">
+                <img class="icono-tabla" src="iconos/delete_person.png" alt="Eliminar">
+              </button>
+            </td>
+            <td>
+              <button type="button" class="btn-icono" (click)="habilitar(p)" [disabled]="p.estado === 1"
+                      [title]="p.estado === 0 ? 'Habilitar' : 'Ya está habilitada'">
+                <img class="icono-tabla" src="iconos/estado_person.png" alt="Habilitar">
+              </button>
+            </td>
+            <td>
+              <button type="button" class="btn-icono" title="Ver / Imprimir" (click)="abrirVer(p)">
+                <img class="icono-tabla" src="iconos/print_person.png" alt="Ver / Imprimir">
+              </button>
+            </td>
+            <td>
+
+              <button type="button" class="btn-icono" (click)="abrirAcceso(p)" [disabled]="p.estado === 0"
+                      [title]="p.estado === 0
+                        ? 'Habilite a la persona para gestionar su acceso'
+                        : (p.login ? 'Tiene acceso (' + p.login + '): modificar password' : 'Sin acceso: asignar usuario y password')">
+                <img class="icono-tabla" [src]="p.login ? 'iconos/con_clave_person.png' : 'iconos/sin_clave_person.png'"
+                     [alt]="p.login ? 'Con acceso' : 'Sin acceso'">
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="tabla-vacia">{{ cargando() ? 'Cargando...' : 'No se encontraron personas.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginador" aria-label="Páginas">
+    <button type="button" (click)="irAPagina(pagina().pagina - 1)" [disabled]="pagina().pagina === 0">&lt;&lt;</button>
+    @for (n of numerosPagina(); track n) {
+      <button type="button" [class.actual]="n === pagina().pagina" (click)="irAPagina(n)">{{ n + 1 }}</button>
+    }
+    <button type="button" (click)="irAPagina(pagina().pagina + 1)" [disabled]="pagina().pagina >= totalPaginas() - 1">&gt;&gt;</button>
+  </nav>
+  <p class="total">{{ pagina().totalElementos }} persona(s)</p>
+</fieldset>
+
+<!--P-Adicionar Nuevo Usuario y Modificar Datos de Personas:-->
+@if (formCodper() !== undefined) {
+  <app-persona-form [codper]="formCodper() ?? null" (guardado)="alGuardar($event)" (cerrado)="formCodper.set(undefined)" />
+}
+
+<!--P-Asignar Datos de Acceso y Modificar Datos de Acceso:-->
+@if (accesoPersona(); as persona) {
+  <app-acceso-form [persona]="persona" (guardado)="alGuardar($event)" (cerrado)="accesoPersona.set(null)" />
+}
+
+@if (verPersona(); as persona) {
+  <app-persona-ver [persona]="persona" (cerrado)="verPersona.set(null)" />
+}

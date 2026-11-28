@@ -1,0 +1,95 @@
+<!--P-Gestion Busquedas de Ejemplares Digitales:-->
+<fieldset class="marco-gestion buscador">
+  <legend>Buscar Ejemplares por :</legend>
+
+  <label class="campo">
+    <span>Título:</span>
+    <input type="text" [(ngModel)]="titulo" (keyup.enter)="nuevaBusqueda()" placeholder="Escriba y presione Enter">
+  </label>
+
+  <label class="campo">
+    <span>Autor:</span>
+    <input type="text" [(ngModel)]="autor" (keyup.enter)="nuevaBusqueda()" placeholder="Escriba y presione Enter">
+  </label>
+
+  <label class="campo">
+    <span>Areas:</span>
+    <select [(ngModel)]="coda" (change)="nuevaBusqueda()">
+      <option [ngValue]="0">Seleccionar una Área ..</option>
+      @for (a of opciones().areas; track a.coda) {
+        <option [ngValue]="a.coda">{{ a.nombre }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="campo">
+    <span>Editoriales:</span>
+    <select [(ngModel)]="code" (change)="nuevaBusqueda()">
+      <option [ngValue]="0">Seleccionar una Editorial ..</option>
+      @for (e of opciones().editoriales; track e.code) {
+        <option [ngValue]="e.code">{{ e.nombre }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="campo">
+    <span>Tipos:</span>
+    <select [(ngModel)]="codtipo" (change)="nuevaBusqueda()">
+      <option [ngValue]="0">Seleccionar un Tipo ..</option>
+      @for (t of opciones().tipos; track t.codtipo) {
+        <option [ngValue]="t.codtipo">{{ t.nombre }}</option>
+      }
+    </select>
+  </label>
+</fieldset>
+
+<fieldset class="marco-gestion resultados">
+  <legend>Resultados de Busqueda:</legend>
+
+  @if (error()) {
+    <p class="aviso-servidor error">{{ error() }}</p>
+  }
+
+  @if (buscado()) {
+    <p class="cantidad">
+      {{ cargando() ? 'Buscando..' : (pagina().totalElementos === 1 ? '1 ejemplar encontrado' : pagina().totalElementos + ' ejemplares encontrados') }}
+    </p>
+  }
+
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th class="col-seleccion">#</th>
+          <th>EJEMPLARES ENCONTRADOS</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (e of pagina().contenido; track e.codt; let i = $index) {
+          <tr>
+            <td class="numero">{{ pagina().pagina * 10 + i + 1 }}</td>
+            <td class="texto">
+              @if (e.docum) {
+                <a class="enlace-ejemplar" [routerLink]="['/catalogo', e.codt]" title="Ver documento digital">
+                  <span class="titulo-ejemplar">{{ e.titulo }}</span>
+                  <span class="datos-ejemplar">{{ datos(e) }}</span>
+                </a>
+              } @else {
+                <div class="enlace-ejemplar sin-documento">
+                  <span class="titulo-ejemplar">{{ e.titulo }}</span>
+                  <span class="datos-ejemplar">{{ datos(e) }}</span>
+                  <span class="aviso-sin-documento">Sin documento digital</span>
+                </div>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="2" class="tabla-vacia">{{ !buscado() ? 'Ingrese un título, autor o elija un filtro para buscar ejemplares.' : (cargando() ? 'Buscando...' : 'No se encontraron ejemplares.') }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (buscado()) {
+    <app-paginador [pagina]="pagina().pagina" [totalPaginas]="pagina().totalPaginas" (cambiar)="irAPagina($event)" />
+  }
+</fieldset>

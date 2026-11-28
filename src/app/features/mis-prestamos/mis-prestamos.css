@@ -1,0 +1,115 @@
+.filtros {
+  justify-content: center;
+  margin: 4px 0 12px;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid #d8d0bd;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #4a4a4a;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.tarjeta:hover {
+  border-color: #b9ac86;
+  background: #fbf8f1;
+}
+
+.tarjeta.vencida {
+  border-left: 5px solid #a5302f;
+}
+
+.tarjeta-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nro {
+  font-size: 0.85rem;
+  color: #777777;
+}
+
+.fechas {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 0.85rem;
+  color: #777777;
+}
+
+.estado {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  color: #ffffff;
+  margin-right: 6px;
+}
+
+.estado.devuelto { background: #2f6b2f; }
+.estado.vencido { background: #a5302f; }
+.estado.en-curso { background: #c9862b; }
+
+.texto-pendiente {
+  color: #c9862b;
+  font-weight: bold;
+}
+
+.texto-vencido {
+  color: #a5302f;
+  font-weight: bold;
+}
+
+.barra {
+  height: 6px;
+  border-radius: 3px;
+  background: #e6e1d3;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.barra-avance {
+  height: 100%;
+  background: #4a4a4a;
+}
+
+.barra-avance.completa {
+  background: #2f6b2f;
+}
+
+.vacio {
+  grid-column: 1 / -1;
+}
+
+.pista {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: #888888;
+  text-align: center;
+}
+
+.enlace-boton {
+  text-decoration: none;
+  display: inline-block;
+}

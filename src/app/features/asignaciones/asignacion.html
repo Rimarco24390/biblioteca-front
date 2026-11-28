@@ -1,0 +1,92 @@
+<!--P-Asignar Procesos a un Menu, Menus a un Rol y Roles a un Usuario:-->
+<fieldset class="marco-gestion">
+  <legend>{{ config.leyenda }}</legend>
+
+  @if (aviso(); as a) {
+    <p class="aviso-servidor" [class.error]="a.error">{{ a.texto }}</p>
+  }
+
+  <div class="asignacion">
+
+    <section class="lista">
+      <h3 class="lista-titulo">{{ config.tituloIzquierda }}</h3>
+      <div class="barra-filtros">
+        <label class="filtro">
+          <span>Filtro:</span>
+          <input type="text" [(ngModel)]="textoIzquierda" (keyup.enter)="filtrarIzquierda()" placeholder="Nombre + Enter">
+        </label>
+      </div>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th class="col-seleccion">#</th>
+              <th>{{ config.columnaIzquierda }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of izquierda().contenido; track item.id) {
+              <tr class="clic" [class.seleccionada]="elegido()?.id === item.id" (click)="elegir(item)">
+                <td><input type="radio" name="elegido-izquierda" [checked]="elegido()?.id === item.id" [attr.aria-label]="'Elegir ' + item.nombre"></td>
+                <td class="texto">{{ item.nombre }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="2" class="tabla-vacia">{{ cargandoIzquierda() ? 'Cargando...' : 'Sin resultados.' }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paginador [pagina]="izquierda().pagina" [totalPaginas]="izquierda().totalPaginas" (cambiar)="irAPaginaIzquierda($event)" />
+    </section>
+
+    <section class="lista">
+      <h3 class="lista-titulo">{{ config.tituloDerecha }}</h3>
+      <div class="barra-filtros">
+        <label class="filtro">
+          <span>Filtro:</span>
+          <input type="text" [(ngModel)]="textoDerecha" (keyup.enter)="filtrarDerecha()" placeholder="Nombre + Enter" [disabled]="!elegido()">
+        </label>
+        <div class="radios-estado radios-asignacion">
+          <label><input type="radio" name="modo-asignacion" [checked]="modo() === 0" (change)="cambiarModo(0)" [disabled]="!elegido()"> Todos</label>
+          <label><input type="radio" name="modo-asignacion" [checked]="modo() === 1" (change)="cambiarModo(1)" [disabled]="!elegido()"> SI asignados</label>
+          <label><input type="radio" name="modo-asignacion" [checked]="modo() === 2" (change)="cambiarModo(2)" [disabled]="!elegido()"> NO Asignados</label>
+        </div>
+      </div>
+      @if (elegido(); as e) {
+        <p class="total elegido">{{ e.nombre }}</p>
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th class="col-seleccion">#</th>
+                <th>{{ config.columnaDerecha }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of derecha().contenido; track item.codigo) {
+                <tr>
+                  <td>
+                    <input type="checkbox" [checked]="item.asignado" [disabled]="procesando() !== null"
+                           (change)="cambiarAsignacion(item, $any($event.target).checked)" [attr.aria-label]="'Asignar ' + item.nombre">
+                  </td>
+                  <td class="texto">
+                    {{ item.nombre }}
+                    @if (item.detalle) {
+                      <small class="detalle-item">{{ item.detalle }}</small>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="2" class="tabla-vacia">{{ cargandoDerecha() ? 'Cargando...' : 'Sin resultados.' }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-paginador [pagina]="derecha().pagina" [totalPaginas]="derecha().totalPaginas" (cambiar)="irAPaginaDerecha($event)" />
+      } @else {
+        <p class="aviso-info">Seleccione {{ config.elegir }} de la lista de la izquierda.</p>
+      }
+    </section>
+
+  </div>
+</fieldset>

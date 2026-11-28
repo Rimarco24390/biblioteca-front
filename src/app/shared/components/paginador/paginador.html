@@ -1,0 +1,7 @@
+<nav class="paginador" aria-label="Páginas">
+  <button type="button" (click)="ir(pagina() - 1)" [disabled]="pagina() === 0">&lt;&lt;</button>
+  @for (n of numeros(); track n) {
+    <button type="button" [class.actual]="n === pagina()" (click)="ir(n)">{{ n + 1 }}</button>
+  }
+  <button type="button" (click)="ir(pagina() + 1)" [disabled]="pagina() >= total() - 1">&gt;&gt;</button>
+</nav>

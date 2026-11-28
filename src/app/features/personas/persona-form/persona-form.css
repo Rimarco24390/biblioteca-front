@@ -1,0 +1,86 @@
+.ventana-persona {
+  width: 520px;
+}
+
+.cargando {
+  padding: 24px;
+  text-align: center;
+}
+
+.radios {
+  display: flex;
+  gap: 18px;
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+.radios label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.radios-invalidos {
+  outline: 1px solid #a5302f;
+}
+
+.foto-campo {
+  display: flex;
+  gap: 6px;
+}
+
+.foto-campo input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #b9ac86;
+  border-radius: 4px;
+  background: #fafafa;
+}
+
+.btn-browse {
+  min-width: 0;
+}
+
+.vista-foto {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 10px 138px;
+  width: 72px;
+}
+
+.vista-foto img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #d8d0bd;
+}
+
+.telefonos {
+  border: 1px solid #b9ac86;
+  border-radius: 4px;
+  margin: 6px 0 8px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.col-boton {
+  width: 36px;
+}
+
+.input-telefono {
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid #d8d0bd;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+  .vista-foto,
+  .msg-error {
+    margin-left: 0;
+  }
+}

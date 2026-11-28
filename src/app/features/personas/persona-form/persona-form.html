@@ -1,0 +1,135 @@
+<!--P-Adicionar Nuevo Usuario y Modificar Datos de Personas:-->
+<div class="ventana-fondo">
+  <div class="ventana ventana-persona" role="dialog" aria-modal="true">
+
+    <h2 class="ventana-titulo">{{ esModificar ? 'Modificar Datos de la Persona..' : 'Adicionar Nueva Persona..' }}</h2>
+
+    @if (cargando()) {
+      <p class="cargando">Cargando datos...</p>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="ventana-cuerpo">
+
+          <label class="fila-form">
+            <span>Cédula: <b class="obligatorio">*</b></span>
+            <input type="text" formControlName="ci" inputmode="numeric" maxlength="9"
+                   [class.campo-invalido]="f.ci.invalid && enviado()">
+          </label>
+          @if (f.ci.invalid && enviado()) {
+            @if (f.ci.errors?.['required']) {
+              <p class="msg-error">Debe ingresar la cédula.</p>
+            } @else {
+              <p class="msg-error">La cédula solo puede tener números (hasta 9 dígitos).</p>
+            }
+          }
+
+          <label class="fila-form">
+            <span>Nombre: <b class="obligatorio">*</b></span>
+            <input type="text" formControlName="nombre" maxlength="60"
+                   [class.campo-invalido]="f.nombre.invalid && enviado()">
+          </label>
+          @if (f.nombre.invalid && enviado()) {
+            <p class="msg-error">Debe ingresar el nombre.</p>
+          }
+
+          <label class="fila-form">
+            <span>Ap. Paterno: <b class="obligatorio">*</b></span>
+            <input type="text" formControlName="ap" maxlength="40"
+                   [class.campo-invalido]="form.errors?.['sinApellido'] && enviado()">
+          </label>
+
+          <label class="fila-form">
+            <span>Ap. Materno: <b class="obligatorio">*</b></span>
+            <input type="text" formControlName="am" maxlength="40"
+                   [class.campo-invalido]="form.errors?.['sinApellido'] && enviado()">
+          </label>
+          @if (form.errors?.['sinApellido'] && enviado()) {
+            <p class="msg-error">Debe ingresar al menos un apellido (paterno o materno).</p>
+          }
+
+          <div class="fila-form">
+            <span>Género: <b class="obligatorio">*</b></span>
+            <div class="radios" [class.radios-invalidos]="f.genero.invalid && enviado()">
+              <label><input type="radio" formControlName="genero" value="M"> Masculino</label>
+              <label><input type="radio" formControlName="genero" value="F"> Femenino</label>
+            </div>
+          </div>
+          @if (f.genero.invalid && enviado()) {
+            <p class="msg-error">Debe seleccionar el género.</p>
+          }
+
+          <label class="fila-form">
+            <span>Tipo Personal: <b class="obligatorio">*</b></span>
+            <select formControlName="tipoper" [class.campo-invalido]="f.tipoper.invalid && enviado()">
+              <option value="" disabled>Seleccione...</option>
+              <option value="A">Administrativo</option>
+              <option value="P">Público</option>
+            </select>
+          </label>
+          @if (f.tipoper.invalid && enviado()) {
+            <p class="msg-error">Debe seleccionar el tipo de personal.</p>
+          }
+
+          <div class="fila-form">
+            <span>Foto:</span>
+            <div class="foto-campo">
+              <input type="text" [value]="nombreArchivo()" placeholder="Foto por defecto" readonly>
+              <button type="button" class="btn-secundario btn-browse" (click)="archivo.click()">Browse</button>
+              <input #archivo type="file" accept="image/png, image/jpeg" hidden (change)="elegirFoto($event)">
+            </div>
+          </div>
+          @if (errorFoto()) {
+            <p class="msg-error">{{ errorFoto() }}</p>
+          }
+          <div class="vista-foto">
+            <img [src]="vistaFoto()" alt="Foto de la persona">
+          </div>
+
+          <div class="telefonos">
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th class="col-boton">
+                    <button type="button" class="btn-icono" title="Agregar teléfono" (click)="agregarTelefono()">
+                      <img class="icono-tabla" src="iconos/add_num_person.png" alt="Agregar">
+                    </button>
+                  </th>
+                  <th>Número Telefónico <b class="obligatorio">*</b></th>
+                </tr>
+              </thead>
+              <tbody formArrayName="telefonos">
+                @for (tel of telefonos.controls; track tel; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td>
+                      <input type="text" [formControlName]="i" maxlength="20" class="input-telefono"
+                             [class.campo-invalido]="tel.invalid && enviado()">
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="2" class="tabla-vacia">Sin teléfonos. Presione el botón + para agregar.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (telefonos.errors?.['sinTelefono'] && enviado()) {
+            <p class="msg-error-general">Debe ingresar al menos un teléfono.</p>
+          } @else if (telefonos.invalid && enviado()) {
+            <p class="msg-error-general">Los teléfonos solo pueden tener números, espacios, + y - (máximo 20).</p>
+          }
+
+          @if (errorGeneral()) {
+            <p class="msg-error-general">{{ errorGeneral() }}</p>
+          }
+        </div>
+
+        <div class="ventana-botones">
+          <button type="submit" class="btn-primario" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : (esModificar ? 'Modificar' : 'Guardar') }}
+          </button>
+          <button type="button" class="btn-secundario" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

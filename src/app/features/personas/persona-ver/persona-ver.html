@@ -1,0 +1,33 @@
+<div class="ventana-fondo">
+  <div class="ventana area-impresion" role="dialog" aria-modal="true">
+
+    <h2 class="ventana-titulo">Datos de la Persona..</h2>
+
+    <div class="ventana-cuerpo ficha">
+      <img [src]="urlFoto(persona.foto)" alt="Foto de la persona" class="ficha-foto">
+
+      <dl>
+        <dt>Código:</dt>        <dd>{{ persona.codper }}</dd>
+        <dt>Nombre:</dt>        <dd>{{ nombreCompleto }}</dd>
+        <dt>Cédula:</dt>        <dd>{{ persona.ci ?? '—' }}</dd>
+        <dt>Género:</dt>        <dd>{{ persona.genero === 'F' ? 'Femenino' : 'Masculino' }}</dd>
+        <dt>Tipo Personal:</dt> <dd>{{ persona.tipoper === 'A' ? 'Administrativo' : 'Público' }}</dd>
+        <dt>Estado:</dt>        <dd>{{ persona.estado === 1 ? 'Activo' : 'Dado de baja' }}</dd>
+        <dt>Teléfonos:</dt>
+        <dd>
+          @for (tel of persona.telefonos; track tel) {
+            <div>{{ tel }}</div>
+          } @empty {
+            —
+          }
+        </dd>
+        <dt>Usuario:</dt>       <dd>{{ persona.login ?? 'Sin datos de acceso' }}</dd>
+      </dl>
+    </div>
+
+    <div class="ventana-botones no-imprimir">
+      <button type="button" class="btn-primario" (click)="imprimir()">Imprimir</button>
+      <button type="button" class="btn-secundario" (click)="cerrado.emit()">Cerrar</button>
+    </div>
+  </div>
+</div>

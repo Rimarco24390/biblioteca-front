@@ -1,0 +1,18 @@
+.marco {
+  border: 1px solid #b9ac86;
+  border-radius: 6px;
+  padding: 16px 20px 24px;
+  background: #ffffff;
+  color: #4a4a4a;
+}
+
+.marco legend {
+  padding: 0 6px;
+  font-size: 0.95rem;
+}
+
+.aviso {
+  margin: 8px 0 0 0;
+  text-align: center;
+  color: #6e6e6e;
+}

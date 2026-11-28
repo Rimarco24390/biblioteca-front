@@ -1,0 +1,37 @@
+.asignacion {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.lista {
+  min-width: 0;
+}
+
+.lista-titulo {
+  margin: 4px 0 8px;
+  text-align: center;
+  font-size: 1.15rem;
+}
+
+.radios-asignacion {
+  flex-wrap: wrap;
+}
+
+.elegido {
+  margin: 8px 0 0;
+  text-align: left;
+  font-weight: bold;
+  color: #4a4a4a;
+}
+
+.detalle-item {
+  margin-left: 6px;
+  color: #999999;
+}
+
+@media (max-width: 760px) {
+  .asignacion {
+    grid-template-columns: 1fr;
+  }
+}

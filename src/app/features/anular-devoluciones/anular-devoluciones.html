@@ -1,0 +1,102 @@
+<!--P-Anulacion de Devoluciones:-->
+<fieldset class="marco-gestion">
+  <legend>Anular Devoluciones:</legend>
+
+  @if (aviso(); as a) {
+    <p class="aviso-servidor" [class.error]="a.error">{{ a.texto }}</p>
+  }
+
+  <div class="barra-filtros">
+    <label class="filtro">
+      <span>Fecha Inicio:</span>
+      <input type="date" [value]="desde()" (change)="cambiarFecha('desde', $any($event.target).value)">
+    </label>
+
+    <label class="filtro">
+      <span>Fecha Fin:</span>
+      <input type="date" [value]="hasta()" (change)="cambiarFecha('hasta', $any($event.target).value)">
+    </label>
+
+    <label class="filtro">
+      <span>Estudiante:</span>
+      <input type="text" [(ngModel)]="textoEstudiante" (keyup.enter)="aplicarFiltro()" placeholder="Nombre y apellidos + Enter">
+    </label>
+
+    <div class="radios-estado">
+      <label><input type="radio" name="estado-anular" [checked]="estado() === 1" (change)="cambiarEstado(1)"> Activos</label>
+      <label><input type="radio" name="estado-anular" [checked]="estado() === 0" (change)="cambiarEstado(0)"> Bajas</label>
+      <label><input type="radio" name="estado-anular" [checked]="estado() === -1" (change)="cambiarEstado(-1)"> Todos</label>
+    </div>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th class="col-seleccion">#</th>
+          <th>Cod.Dev.</th>
+          <th>Fecha</th>
+          <th>Estudiante</th>
+          <th>Cod.Pres.</th>
+          <th>Estado</th>
+          <th title="Anular devolución">B</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of pagina().contenido; track d.codd) {
+          <tr class="clic" [class.fila-baja]="d.estado === 0" [class.seleccionada]="seleccionada()?.codd === d.codd" (click)="elegir(d)">
+            <td><input type="radio" name="devolucion-elegida" [checked]="seleccionada()?.codd === d.codd" [attr.aria-label]="'Elegir devolución ' + d.codd"></td>
+            <td>{{ d.codd }}</td>
+            <td>{{ fechaCorta(d.fecha) }}</td>
+            <td class="texto">{{ d.estudiante }}</td>
+            <td>{{ d.codp }}</td>
+            <td>
+              <img class="icono-tabla" [src]="d.estado === 1 ? 'iconos/pulgar_arriba_person.png' : 'iconos/pulgar_abajo_person.png'"
+                   [alt]="d.estado === 1 ? 'Activa' : 'Anulada'" [title]="d.estado === 1 ? 'Activa' : 'Anulada'">
+            </td>
+            <td>
+              <button type="button" class="btn-icono" (click)="$event.stopPropagation(); anular(d)" [disabled]="d.estado === 0"
+                      [title]="d.estado === 1 ? 'Anular devolución' : 'Ya está anulada'">
+                <img class="icono-tabla" src="iconos/delete_person.png" alt="Anular">
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="tabla-vacia">{{ cargando() ? 'Cargando...' : 'No se encontraron devoluciones.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-paginador [pagina]="pagina().pagina" [totalPaginas]="pagina().totalPaginas" (cambiar)="irAPagina($event)" />
+  <p class="total">{{ pagina().totalElementos }} devolución(es)</p>
+
+  <p class="titulo-detalle">DETALLE DE DEVOLUCIONES:</p>
+  <div class="detalle">
+    @if (seleccionada()) {
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Cod.Inv.</th>
+              <th>Título Ejemplar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of detalle(); track item.codinv) {
+              <tr>
+                <td>{{ item.codinv }}</td>
+                <td class="texto">{{ item.titulo }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="2" class="tabla-vacia">{{ cargandoDetalle() ? 'Cargando...' : 'Sin ejemplares.' }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="aviso-info">Seleccione una devolución para ver sus ejemplares.</p>
+    }
+  </div>
+</fieldset>

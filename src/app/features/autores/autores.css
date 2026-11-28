@@ -1,0 +1,32 @@
+.radios {
+  display: flex;
+  gap: 18px;
+  padding: 4px 6px;
+}
+
+.radios label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.radios-invalidos {
+  outline: 1px solid #a5302f;
+}
+
+.ficha {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 6px 10px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.ficha dt {
+  font-weight: bold;
+}
+
+.ficha dd {
+  margin: 0;
+}

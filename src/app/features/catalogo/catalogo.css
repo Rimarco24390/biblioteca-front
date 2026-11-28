@@ -1,0 +1,68 @@
+.buscador {
+  max-width: 540px;
+  margin: 0 auto 18px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+
+.campo input,
+.campo select {
+  padding: 6px 8px;
+  border: 1px solid #b9ac86;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.resultados {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.cantidad {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  color: #666666;
+}
+
+.numero {
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.enlace-ejemplar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+  color: #4a4a4a;
+  text-decoration: none;
+}
+
+a.enlace-ejemplar:hover .titulo-ejemplar {
+  text-decoration: underline;
+}
+
+.sin-documento {
+  cursor: default;
+}
+
+.aviso-sin-documento {
+  font-size: 0.75rem;
+  font-style: italic;
+  color: #a08f5f;
+}
+
+.titulo-ejemplar {
+  font-weight: bold;
+}
+
+.datos-ejemplar {
+  font-size: 0.8rem;
+  color: #777777;
+}

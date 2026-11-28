@@ -1,0 +1,21 @@
+.dialogo-fondo {
+  z-index: 700;
+}
+
+.dialogo {
+  background: #f7f7f7;
+  border: 1px solid #4a4a4a;
+  border-radius: 12px;
+  width: 340px;
+  max-width: 100%;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.dialogo-pregunta {
+  margin: 0;
+  padding: 24px 20px 8px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 0.9rem;
+  color: #222222;
+}

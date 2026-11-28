@@ -1,0 +1,287 @@
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.layout app-navbar {
+  transition: width 0.25s ease, opacity 0.25s ease;
+  overflow: hidden;
+}
+
+.layout.sidebar-oculto app-navbar {
+  width: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  background: #4a4a4a;
+  color: #f5f0e6;
+  height: 52px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.btn-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.btn-toggle:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.icon-sm {
+  width: 24px;
+  height: 24px;
+  filter: invert(1);
+}
+
+.fecha {
+  flex: 1;
+  text-align: center;
+  font-size: 0.85rem;
+  text-transform: capitalize;
+}
+
+.topbar-derecha {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.select-roles {
+  background: #6e6e6e;
+  color: #f5f0e6;
+  border: 1px solid #888;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.select-roles:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.usuario-wrap {
+  position: relative;
+}
+
+.icono-usuario {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.icon-usuario {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f5f0e6;
+}
+
+.dropdown-usuario {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  background: white;
+  border: 1px solid #d8d0bd;
+  border-radius: 6px;
+  padding: 16px;
+  min-width: 200px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  z-index: 300;
+  color: #4a4a4a;
+}
+
+.nombre-usuario {
+  margin: 0 0 12px 0;
+  font-weight: bold;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.foto-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.foto-usuario {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #d8d0bd;
+}
+
+.btn-cambiar-foto {
+  font-size: 0.75rem;
+  background: #e0dbc9;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #4a4a4a;
+}
+
+.btn-accion {
+  width: 100%;
+  padding: 9px;
+  background: #4a4a4a;
+  color: #f5f0e6;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.btn-accion:hover {
+  background: #6e6e6e;
+}
+
+.contenido {
+  flex: 1;
+  padding: 24px;
+  background: #f5f0e6;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+}
+
+.modal-card {
+  background: white;
+  border: 1px solid #d8d0bd;
+  border-radius: 8px;
+  padding: 28px 32px;
+  width: 320px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.modal-titulo {
+  margin: 0 0 20px 0;
+  color: #4a4a4a;
+  font-size: 1rem;
+  text-align: center;
+  border-bottom: 1px solid #e0dbc9;
+  padding-bottom: 12px;
+}
+
+.modal-card label {
+  display: block;
+  margin-bottom: 14px;
+  color: #4a4a4a;
+  font-size: 0.9rem;
+}
+
+.modal-card input {
+  width: 100%;
+  padding: 8px;
+  margin-top: 4px;
+  border: 1px solid #b9ac86;
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-size: 0.9rem;
+}
+
+.modal-card input.invalido {
+  border-color: #a5302f;
+}
+
+.error {
+  color: #a5302f;
+  font-size: 0.85rem;
+  margin: -8px 0 10px 0;
+}
+
+.modal-botones {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.modal-botones button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.modal-botones button:first-child {
+  background: #4a4a4a;
+  color: #f5f0e6;
+}
+
+.modal-botones button:last-child {
+  background: #e0dbc9;
+  color: #4a4a4a;
+}
+
+.btn-menu,
+.fondo-menu {
+  display: none;
+}
+
+.btn-menu {
+  background: none;
+  border: none;
+  color: #f5f0e6;
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.btn-menu:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 768px) {
+  .fecha {
+    font-size: 0.72rem;
+  }
+
+  .btn-menu {
+    display: block;
+  }
+
+  .fondo-menu {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 140;
+  }
+}

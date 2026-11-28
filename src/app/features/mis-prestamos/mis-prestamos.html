@@ -1,0 +1,142 @@
+<!--P-Mis Prestamos:-->
+<fieldset class="marco-gestion">
+  <legend>Mis Préstamos:</legend>
+
+  @if (error()) {
+    <p class="aviso-servidor error">{{ error() }}</p>
+  }
+
+  <div class="radios-estado filtros">
+    <label><input type="radio" name="filtro-mis-prestamos" [checked]="filtro() === 'todos'" (change)="filtro.set('todos')"> Todos</label>
+    <label><input type="radio" name="filtro-mis-prestamos" [checked]="filtro() === 'pendientes'" (change)="filtro.set('pendientes')"> En curso</label>
+    <label><input type="radio" name="filtro-mis-prestamos" [checked]="filtro() === 'devueltos'" (change)="filtro.set('devueltos')"> Devueltos</label>
+  </div>
+
+  <div class="tarjetas">
+    @for (p of visibles(); track p.codp) {
+      <button type="button" class="tarjeta" [class.vencida]="vencido(p)" (click)="verPrestamo(p)">
+        <div class="tarjeta-cabecera">
+          <span class="nro">Préstamo Nº {{ p.codp }}</span>
+          @if (p.pendientes === 0) {
+            <span class="estado devuelto">Devuelto</span>
+          } @else if (vencido(p)) {
+            <span class="estado vencido">Vencido</span>
+          } @else {
+            <span class="estado en-curso">En curso</span>
+          }
+        </div>
+        <p class="fechas">{{ fechaCorta(p.fini) }} &rarr; {{ fechaCorta(p.ffin) }}</p>
+        <p class="datos">
+          <span>{{ tipoPrestamo(p.tipopres) }}</span>
+          <span>{{ p.libros }} libro(s)</span>
+          @if (p.pendientes > 0) {
+            <span [class]="vencido(p) ? 'texto-vencido' : 'texto-pendiente'">{{ p.pendientes }} por devolver</span>
+          }
+        </p>
+        <div class="barra"><div class="barra-avance" [class.completa]="p.pendientes === 0" [style.width.%]="avance(p)"></div></div>
+      </button>
+    } @empty {
+      @if (!error()) {
+        <p class="aviso-info vacio">
+          {{ cargando() ? 'Cargando...' : (filtro() === 'todos' ? 'No tiene préstamos registrados.' : 'No hay préstamos en esta lista.') }}
+        </p>
+      }
+    }
+  </div>
+</fieldset>
+
+<!--Modal del préstamo-->
+@if (prestamo(); as p) {
+  <div class="ventana-fondo">
+    <div class="ventana ventana-ancha" role="dialog" aria-modal="true">
+      <h2 class="ventana-titulo">Préstamo Nº {{ p.codp }}</h2>
+      <div class="ventana-cuerpo">
+        <dl class="ficha-datos">
+          <dt>Estado:</dt>
+          <dd>
+            @if (p.pendientes === 0) {
+              <span class="estado devuelto">Devuelto</span>
+            } @else if (vencido(p)) {
+              <span class="estado vencido">Vencido</span>
+            } @else {
+              <span class="estado en-curso">En curso</span>
+            }
+            {{ p.libros - p.pendientes }} de {{ p.libros }} libro(s) devuelto(s)
+          </dd>
+          <dt>Fecha:</dt> <dd>{{ fechaCorta(p.fecha) }}</dd>
+          <dt>Fecha Inicio:</dt> <dd>{{ fechaCorta(p.fini) }}</dd>
+          <dt>Fecha Fin:</dt> <dd [class.texto-vencido]="vencido(p)">{{ fechaCorta(p.ffin) }}</dd>
+          <dt>Tipo Préstamo:</dt> <dd>{{ tipoPrestamo(p.tipopres) }}</dd>
+        </dl>
+
+        <p class="subtitulo">LIBROS PRESTADOS:</p>
+        @if (errorLibros()) {
+          <p class="aviso-servidor error">{{ errorLibros() }}</p>
+        }
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr><th>Cod.Inv.</th><th>Título</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+              @for (l of libros(); track l.codinv) {
+                <tr class="clic" (click)="verLibro(l)" title="Ver datos del libro">
+                  <td>{{ l.codinv }}</td>
+                  <td class="texto">{{ l.titulo }}</td>
+                  <td>
+                    <img class="icono-tabla" [src]="l.estado === 1 ? 'iconos/prestado.svg' : 'iconos/devuelto.svg'"
+                         [alt]="l.estado === 1 ? 'Prestado' : 'Devuelto'">
+                    {{ l.estado === 1 ? 'Prestado' : 'Devuelto' }}
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="3" class="tabla-vacia">{{ cargandoLibros() ? 'Cargando...' : 'Sin libros.' }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="pista">Haga clic en un libro para ver sus datos.</p>
+      </div>
+      <div class="ventana-botones">
+        <button type="button" class="btn-secundario" (click)="prestamo.set(null)">Cerrar</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!--Modal del libro-->
+@if (libroAbierto(); as la) {
+  <div class="ventana-fondo">
+    <div class="ventana ventana-ancha" role="dialog" aria-modal="true">
+      <h2 class="ventana-titulo">Datos del Libro..</h2>
+      <div class="ventana-cuerpo">
+        @if (errorLibro()) {
+          <p class="aviso-servidor error">{{ errorLibro() }}</p>
+        } @else if (libro(); as t) {
+          <dl class="ficha-datos">
+            <dt>Título:</dt> <dd>{{ t.titulo }}</dd>
+            <dt>Autor(es):</dt> <dd>{{ autores(t) }}</dd>
+            <dt>Cod. Inventario:</dt> <dd>{{ la.codinv }}</dd>
+            <dt>Editorial:</dt> <dd>{{ t.editorial }}</dd>
+            <dt>Área:</dt> <dd>{{ t.area }}</dd>
+            <dt>Tipo:</dt> <dd>{{ tipos(t) }}</dd>
+            <dt>ISBN:</dt> <dd>{{ t.isbn || '—' }}</dd>
+            <dt>Edición:</dt> <dd>{{ t.edicion ?? '—' }}</dd>
+            <dt>Publicación:</dt> <dd>{{ fechaCorta(t.fechapub) }}</dd>
+            <dt>Resumen:</dt> <dd>{{ t.resumen || '—' }}</dd>
+          </dl>
+        } @else {
+          <p class="aviso-info">Cargando...</p>
+        }
+      </div>
+      <div class="ventana-botones">
+        @if (libro(); as t) {
+          @if (documento(t); as url) {
+            <a class="btn-primario enlace-boton" [href]="url" target="_blank" rel="noopener">Ver documento digital</a>
+          }
+        }
+        <button type="button" class="btn-secundario" (click)="cerrarLibro()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+}

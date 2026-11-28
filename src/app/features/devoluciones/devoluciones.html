@@ -1,0 +1,117 @@
+<!--P-Gestion Devoluciones:-->
+<fieldset class="marco-gestion">
+  <legend>Gestión Devoluciones:</legend>
+
+  @if (aviso(); as a) {
+    <p class="aviso-servidor" [class.error]="a.error">{{ a.texto }}</p>
+  }
+
+  <div class="barra-filtros">
+    <label class="filtro">
+      <span>Fecha Inicio:</span>
+      <input type="date" [value]="desde()" (change)="cambiarFecha('desde', $any($event.target).value)">
+    </label>
+
+    <label class="filtro">
+      <span>Fecha Fin:</span>
+      <input type="date" [value]="hasta()" (change)="cambiarFecha('hasta', $any($event.target).value)">
+    </label>
+
+    <label class="filtro">
+      <span>Estudiante:</span>
+      <input type="text" [(ngModel)]="textoEstudiante" (keyup.enter)="aplicarFiltro()" placeholder="Nombre + Enter">
+    </label>
+
+    <label class="filtro">
+      <span>Nro.Préstamo:</span>
+      <input type="text" inputmode="numeric" [(ngModel)]="textoNro" (keyup.enter)="aplicarFiltro()"
+             placeholder="Préstamo o inventario + Enter" title="Código del préstamo o número de inventario">
+    </label>
+
+    <div class="radios-estado">
+      <label><input type="radio" name="situacion-devol" [checked]="situacion() === 2" (change)="cambiarSituacion(2)"> Devueltos</label>
+      <label><input type="radio" name="situacion-devol" [checked]="situacion() === 1" (change)="cambiarSituacion(1)"> Prestados</label>
+    </div>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th class="col-seleccion">#</th>
+          <th>CodPres.</th>
+          <th>Fecha</th>
+          <th>Estudiante</th>
+          <th>F. Inicio</th>
+          <th>F. Fin</th>
+          <th>Tipo Pres.</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of pagina().contenido; track p.codp) {
+          <tr class="clic" [class.seleccionada]="seleccionado()?.codp === p.codp" (click)="elegir(p)">
+            <td><input type="radio" name="prestamo-devol" [checked]="seleccionado()?.codp === p.codp" [attr.aria-label]="'Elegir préstamo ' + p.codp"></td>
+            <td>{{ p.codp }}</td>
+            <td>{{ fechaCorta(p.fecha) }}</td>
+            <td class="texto">{{ p.estudiante }}</td>
+            <td>{{ fechaCorta(p.fini) }}</td>
+            <td>{{ fechaCorta(p.ffin) }}</td>
+            <td>{{ tipoPrestamo(p.tipopres) }}</td>
+            <td>
+              <img class="icono-tabla" [src]="p.estado === 1 ? 'iconos/pulgar_arriba_person.png' : 'iconos/pulgar_abajo_person.png'"
+                   [alt]="p.estado === 1 ? 'Activo' : 'Dado de baja'" [title]="p.estado === 1 ? 'Activo' : 'Dado de baja'">
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="tabla-vacia">{{ cargando() ? 'Cargando...' : 'No se encontraron préstamos.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-paginador [pagina]="pagina().pagina" [totalPaginas]="pagina().totalPaginas" (cambiar)="irAPagina($event)" />
+
+  <p class="titulo-detalle">DETALLE DE PRESTAMO:</p>
+  <div class="detalle">
+    @if (seleccionado(); as p) {
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Cod.Inv.</th>
+              <th>Título Ejemplar</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of detalle(); track d.codinv) {
+              <tr>
+                <td>{{ d.codinv }}</td>
+                <td class="texto">{{ d.titulo }}</td>
+                <td>
+                  @if (d.estado === 0) {
+                    <input type="checkbox" checked disabled title="Ya fue devuelto" aria-label="Devuelto">
+                  } @else {
+                    <input type="checkbox" [checked]="marcados().has(d.codinv)" (change)="marcar(d.codinv, $any($event.target).checked)"
+                           title="Marcar para devolver" [attr.aria-label]="'Devolver ' + d.codinv">
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="3" class="tabla-vacia">{{ cargandoDetalle() ? 'Cargando...' : 'Sin ejemplares.' }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="ventana-botones">
+        <button type="button" class="btn-primario" (click)="guardarDevolucion()" [disabled]="marcados().size === 0 || guardando()">
+          {{ guardando() ? 'Guardando...' : 'Guardar Devolución' }}
+        </button>
+      </div>
+    } @else {
+      <p class="aviso-info">Seleccione un préstamo para ver sus ejemplares.</p>
+    }
+  </div>
+</fieldset>

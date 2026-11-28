@@ -1,0 +1,152 @@
+:host {
+  --gris-oscuro: #4a4a4a;
+  --gris-medio: #6e6e6e;
+  --hueso: #f5f0e6;
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  min-height: 100vh;
+  background: var(--gris-oscuro);
+  color: var(--hueso);
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px;
+  background: #3a3a3a;
+  border-bottom: 2px solid var(--gris-medio);
+}
+
+.logo-img {
+  width: 80px;
+  height:80px;
+  object-fit: contain;
+}
+.logo-icono {
+  font-size: 1.6rem;
+}
+
+.logo-texto {
+  font-size: 0.85rem;
+  font-weight: bold;
+  line-height: 1.2;
+}
+
+.grupos {
+  flex: 1;
+  padding-top: 8px;
+}
+
+.grupo-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  color: var(--hueso);
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.grupo-header:hover {
+  background: var(--gris-medio);
+}
+
+.grupo-letra {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--hueso);
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.grupo-nombre {
+  flex: 1;
+}
+
+.grupo-flecha {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.opciones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.opciones a {
+  display: block;
+  padding: 8px 16px 8px 46px;
+  color: var(--hueso);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.opciones a:hover,
+.opciones a.activo {
+  background: var(--gris-medio);
+}
+
+.bienvenida {
+  margin: 12px;
+  padding: 14px;
+  border: 1px solid var(--gris-medio);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.2);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.bienvenida p {
+  margin: 0 0 10px 0;
+}
+
+.bienvenida p:last-child {
+  margin-bottom: 0;
+}
+
+.bienvenida-titulo {
+  font-weight: bold;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.saludo {
+  text-align: center;
+  font-style: italic;
+}
+
+.sin-opciones {
+  margin: 12px;
+  font-size: 0.85rem;
+  opacity: 0.8;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  :host {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 150;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.35);
+  }
+
+  :host(.abierto) {
+    transform: translateX(0);
+  }
+}

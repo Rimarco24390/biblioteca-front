@@ -1,0 +1,116 @@
+<!--P-Gestion de Tipos:-->
+<fieldset class="marco-gestion">
+  <legend>Gestión Tipos de Material:</legend>
+
+  @if (aviso(); as a) {
+    <p class="aviso-servidor" [class.error]="a.error">{{ a.texto }}</p>
+  }
+
+  <div class="barra-filtros">
+    <label class="filtro">
+      <span>Filtro:</span>
+      <input type="text" [(ngModel)]="textoFiltro" (keyup.enter)="aplicarFiltro()" placeholder="Nombre + Enter">
+    </label>
+
+    <div class="radios-estado">
+      <label><input type="radio" name="estado-tipos" [checked]="estado() === 1" (change)="cambiarEstado(1)"> Activos</label>
+      <label><input type="radio" name="estado-tipos" [checked]="estado() === 0" (change)="cambiarEstado(0)"> Bajas</label>
+      <label><input type="radio" name="estado-tipos" [checked]="estado() === -1" (change)="cambiarEstado(-1)"> Todos</label>
+    </div>
+
+    <button type="button" class="btn-nuevo" (click)="abrirNuevo()">
+      <img src="iconos/add_person.png" alt="">
+      <span>Nuevo Tipo</span>
+    </button>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Nombre del Tipo</th>
+          <th>Estado</th>
+          <th title="Modificar">M</th>
+          <th title="Eliminar (baja)">B</th>
+          <th title="Habilitar">H</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of pagina().contenido; track t.codtipo) {
+          <tr [class.fila-baja]="t.estado === 0">
+            <td class="texto">{{ t.nombre }}</td>
+            <td>
+              <img class="icono-tabla" [src]="t.estado === 1 ? 'iconos/pulgar_arriba_person.png' : 'iconos/pulgar_abajo_person.png'"
+                   [alt]="t.estado === 1 ? 'Activo' : 'Dado de baja'" [title]="t.estado === 1 ? 'Activo' : 'Dado de baja'">
+            </td>
+            <td>
+              <button type="button" class="btn-icono" (click)="abrirModificar(t)" [disabled]="t.estado === 0"
+                      [title]="t.estado === 1 ? 'Modificar' : 'Habilite el tipo para modificarlo'">
+                <img class="icono-tabla" src="iconos/modify_person.png" alt="Modificar">
+              </button>
+            </td>
+            <td>
+              <button type="button" class="btn-icono" (click)="eliminar(t)" [disabled]="t.estado === 0"
+                      [title]="t.estado === 1 ? 'Eliminar (dar de baja)' : 'Ya está dado de baja'">
+                <img class="icono-tabla" src="iconos/delete_person.png" alt="Eliminar">
+              </button>
+            </td>
+            <td>
+              <button type="button" class="btn-icono" (click)="habilitar(t)" [disabled]="t.estado === 1"
+                      [title]="t.estado === 0 ? 'Habilitar' : 'Ya está habilitado'">
+                <img class="icono-tabla" src="iconos/estado_person.png" alt="Habilitar">
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="tabla-vacia">{{ cargando() ? 'Cargando...' : 'No se encontraron tipos.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginador" aria-label="Páginas">
+    <button type="button" (click)="irAPagina(pagina().pagina - 1)" [disabled]="pagina().pagina === 0">&lt;&lt;</button>
+    @for (n of numerosPagina(); track n) {
+      <button type="button" [class.actual]="n === pagina().pagina" (click)="irAPagina(n)">{{ n + 1 }}</button>
+    }
+    <button type="button" (click)="irAPagina(pagina().pagina + 1)" [disabled]="pagina().pagina >= totalPaginas() - 1">&gt;&gt;</button>
+  </nav>
+  <p class="total">{{ pagina().totalElementos }} tipo(s)</p>
+</fieldset>
+
+<!--P-Adicionar Tipos y Modificar Datos de Tipos de Texto:-->
+@if (editando() !== undefined) {
+  <div class="ventana-fondo">
+    <div class="ventana" role="dialog" aria-modal="true">
+      <h2 class="ventana-titulo">{{ editando() ? 'Modificar Datos del Tipo..' : 'Adicionar Tipos ..' }}</h2>
+      <form [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="ventana-cuerpo">
+          <label class="fila-form">
+            <span>Nombre del Tipo: <b class="obligatorio">*</b></span>
+            <input type="text" formControlName="nombre" maxlength="40"
+                   [class.campo-invalido]="form.controls.nombre.invalid && enviado()">
+          </label>
+          @if (form.controls.nombre.invalid && enviado()) {
+            <p class="msg-error">Debe ingresar el nombre del tipo.</p>
+          }
+          <label class="fila-form">
+            <span>Con Documento:</span>
+            <input type="checkbox" formControlName="conDocumento" class="casilla">
+          </label>
+          @if (errorForm()) {
+            <p class="msg-error-general">{{ errorForm() }}</p>
+          }
+        </div>
+        <div class="ventana-botones">
+          <button type="submit" class="btn-primario" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : (editando() ? 'Modificar' : 'Guardar') }}
+          </button>
+          <button type="button" class="btn-secundario" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

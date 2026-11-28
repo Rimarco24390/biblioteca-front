@@ -1,0 +1,44 @@
+<div class="logo-area">
+  <img src="libro.png" alt="Logo" class="logo-img">
+  <span class="logo-texto"></span>
+</div>
+
+<!--P-Conjunto de Menus:-->
+<nav class="grupos">
+  @if (!logueado) {
+    <div class="bienvenida">
+      <p class="bienvenida-titulo">¡Bienvenido al Sistema Bibliotecario!</p>
+      <p>Consulta nuestro catálogo de libros, revistas y material digital.</p>
+      <p>Para acceder a las opciones del sistema, haz clic en el ícono de usuario y selecciona <strong>Conectarse</strong>.</p>
+    </div>
+    <div class="bienvenida">
+      <p class="saludo">Saludos para ti, visitante de esta biblioteca. Espero que encuentres lo que buscas</p>
+    </div>
+  } @else if (grupos.length === 0   && !cargandoMenu) {
+    <p class="sin-opciones">El rol seleccionado no tiene opciones asignadas.</p>
+  }
+
+  @for (grupo of grupos; track grupo.nombre) {
+    <div class="grupo">
+
+      <button class="grupo-header" (click)="toggleGrupo(grupo)">
+        <span class="grupo-letra">{{ grupo.nombre.charAt(0) }}</span>
+        <span class="grupo-nombre">{{ grupo.nombre }}</span>
+        <span class="grupo-flecha">{{ grupo.expandido ? '▾' : '▸' }}</span>
+      </button>
+
+      @if (grupo.expandido) {
+        <ul class="opciones">
+          @for (opcion of grupo.opciones; track opcion.ruta) {
+            <li>
+              <a [routerLink]="opcion.ruta" routerLinkActive="activo" (click)="opcionElegida.emit()">
+                {{ opcion.nombre }}
+              </a>
+            </li>
+          }
+        </ul>
+      }
+
+    </div>
+  }
+</nav>

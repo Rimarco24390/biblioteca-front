@@ -1,0 +1,26 @@
+.titulo-ejemplar {
+  margin: 0 0 2px;
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.datos-ejemplar {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  color: #777777;
+}
+
+.visor {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 260px);
+  min-height: 420px;
+  border: 1px solid #4a4a4a;
+  border-radius: 4px;
+  background: #525659;
+}
+
+.volver {
+  text-decoration: none;
+  display: inline-block;
+}

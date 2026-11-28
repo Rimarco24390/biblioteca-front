@@ -1,0 +1,33 @@
+<!--P-Modificar Fotos:-->
+<div class="ventana-fondo">
+  <div class="ventana ventana-foto" role="dialog" aria-modal="true">
+
+    <h2 class="ventana-titulo">Modificar Foto..</h2>
+
+    <div class="ventana-cuerpo">
+      <div class="fila-foto">
+        <span>Nueva Foto:</span>
+        <input type="text" [value]="nombreArchivo()" readonly>
+        <button type="button" class="btn-secundario" (click)="archivo.click()">Browse</button>
+        <input #archivo type="file" accept="image/png, image/jpeg" hidden (change)="elegir($event)">
+      </div>
+
+      @if (vistaPrevia(); as vista) {
+        <div class="vista">
+          <img [src]="vista" alt="Vista previa de la nueva foto">
+        </div>
+      }
+
+      @if (error()) {
+        <p class="msg-error-general">{{ error() }}</p>
+      }
+    </div>
+
+    <div class="ventana-botones">
+      <button type="button" class="btn-primario" (click)="modificar()" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando...' : 'Modificar' }}
+      </button>
+      <button type="button" class="btn-secundario" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+    </div>
+  </div>
+</div>
